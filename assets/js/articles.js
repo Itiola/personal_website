@@ -77,6 +77,8 @@ function preview(item) {
 
 function renderDirectory(items) {
   const filters = document.getElementById('article-filters');
+  const search = document.getElementById('article-search');
+  document.getElementById('article-search-control').hidden = !items.length;
   const topics = [...new Set(items.flatMap((item) => item.topics || []))].sort();
   const selected = new Set();
   const buttons = new Map();
@@ -84,6 +86,7 @@ function renderDirectory(items) {
   all.type = 'button';
   all.addEventListener('click', () => {
     selected.clear();
+    search.value = '';
     update();
   });
   filters.append(all);
@@ -99,18 +102,21 @@ function renderDirectory(items) {
     filters.append(button);
   }
   filters.hidden = !topics.length;
+  search.addEventListener('input', update);
 
   function update() {
+    const term = search.value.trim().toLowerCase();
     const matching = items.filter((item) =>
-      [...selected].every((topic) => (item.topics || []).includes(topic))
+      [...selected].every((topic) => (item.topics || []).includes(topic)) &&
+      [item.title, item.summary, ...(item.topics || [])].join(' ').toLowerCase().includes(term)
     );
-    all.setAttribute('aria-pressed', String(!selected.size));
+    all.setAttribute('aria-pressed', String(!selected.size && !term));
     for (const [topic, button] of buttons) {
       button.setAttribute('aria-pressed', String(selected.has(topic)));
     }
     status.textContent = matching.length
       ? `Showing ${matching.length} article${matching.length === 1 ? '' : 's'}`
-      : (items.length ? 'No articles match these topics.' : 'No articles have been published yet.');
+      : (items.length ? 'No matching articles. Clear the search or select All articles.' : 'No articles have been published yet.');
     directory.replaceChildren(...matching.map(preview));
   }
 
