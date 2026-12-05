@@ -662,21 +662,6 @@ h2 {
   padding-block: clamp(42px, 8vw, 88px) clamp(44px, 7vw, 80px);
 }
 
-.intro-mark {
-  width: 120px;
-  height: 45px;
-  display: grid;
-  align-content: center;
-  overflow: hidden;
-  margin-bottom: 22px;
-}
-
-.intro-mark img {
-  width: 100%;
-  height: auto;
-  mix-blend-mode: multiply;
-}
-
 .home .intro h1 {
   font-size: clamp(2.45rem, 8.25vw, 6rem);
   letter-spacing: -0.055em;
