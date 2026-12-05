@@ -8,6 +8,11 @@
     content="Fortune Itiola is a public speaker, thought leader, and consultant."
   >
   <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fortune Itiola">
+  <meta property="og:description" content="Thought Leader, Builder, and Consultant.">
+  <meta property="og:image" content="assets/images/logo.png">
+  <meta property="og:image:alt" content="Fortune Itiola logo">
   <title>Fortune Itiola</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,13 +20,13 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   >
-  <link rel="icon" type="image/png" href="assets/images/logo.png">
+  <link rel="icon" type="image/png" href="assets/images/logo-small.png">
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#content">Skip to content</a>
 
-  <header class="site-topbar" id="top">
+  <header class="site-topbar">
     <div class="scroll-progress" aria-hidden="true">
       <span class="scroll-progress-bar"></span>
     </div>
@@ -29,7 +34,7 @@
     <div class="topbar-inner">
       <a class="brand" href="#top" aria-label="Fortune Itiola home">
         <span class="logo">
-          <img src="assets/images/logo.png" alt="Fortune Itiola logo">
+          <img src="assets/images/logo-small.png" width="35" height="35" alt="">
         </span>
         <span class="brand-text">Fortune Itiola</span>
       </a>
@@ -56,10 +61,10 @@
     </div>
   </header>
 
-  <main class="page" id="content">
+  <main class="page" id="content" tabindex="-1">
     <section class="intro" aria-labelledby="page-title">
-      <p class="intro-line">Thought Leader &middot; Builder &middot; Consultant</p>
       <h1 id="page-title">Fortune Itiola</h1>
+      <p class="intro-line">Thought Leader &middot; Builder &middot; Consultant</p>
     </section>
 
     <section id="about" class="section">
@@ -80,6 +85,7 @@
       <div class="section-body">
         <p>I speak on a varied number of topics and conferences from Faith, Leadership, Personal Finance, Marriage, Business, Career, Technology, Data, Economics and Nation Building &amp; Policy.</p>
         <p>Formats include keynote addresses, executive briefings, and institutional forums.</p>
+        <p><a class="contact-link" href="mailto:fortuneitiola@gmail.com?subject=Speaking%20inquiry">Speaking inquiries</a></p>
       </div>
     </section>
 
@@ -87,12 +93,13 @@
       <h2>Advisory</h2>
       <div class="section-body">
         <p>I run a Personal Advisory Practice on the following topics: Career, Personal Finance, Business, Relationships, Personal Development, Parenting and Leadership.</p>
+        <p><a class="contact-link" href="mailto:fortuneitiola@gmail.com?subject=Advisory%20inquiry">Advisory inquiries</a></p>
       </div>
     </section>
 
     <section id="thought-leadership" class="section">
       <h2>Thought Leadership</h2>
-      <div class="section-body article-list">
+      <div class="section-body article-list" id="published-articles">
         <article class="article-preview">
           <h3>The Strategic Power of Data</h3>
           <p>How institutions transform information into strategic advantage.</p>
@@ -115,8 +122,12 @@
   </main>
 
   <footer class="site-footer">
-    <p>&copy; <span id="year"></span> Fortune Itiola. All rights reserved.</p>
+    <div class="footer-inner">
+      <a class="footer-top-link" href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+      <p>&copy; <span id="year">2026</span> Fortune Itiola. All rights reserved.</p>
+    </div>
   </footer>
+  <script type="module" src="assets/js/articles.js"></script>
 
   <script>
     const topbar = document.querySelector(".site-topbar");
@@ -131,18 +142,22 @@
       hamburger.classList.remove("is-active");
       hamburger.setAttribute("aria-expanded", "false");
       nav.classList.remove("active");
-      document.body.classList.remove("menu-open");
     };
 
     hamburger.addEventListener("click", () => {
       const isOpen = nav.classList.toggle("active");
       hamburger.classList.toggle("is-active", isOpen);
       hamburger.setAttribute("aria-expanded", String(isOpen));
-      document.body.classList.toggle("menu-open", isOpen);
     });
 
     links.forEach((link) => {
-      link.addEventListener("click", closeMenu);
+      link.addEventListener("click", () => {
+        if (!nav.classList.contains("active")) return;
+        const section = document.getElementById(link.hash.slice(1));
+        section.tabIndex = -1;
+        section.focus({ preventScroll: true });
+        closeMenu();
+      });
     });
 
     document.addEventListener("click", (event) => {
@@ -206,13 +221,15 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && nav.classList.contains("active")) {
         closeMenu();
+        hamburger.focus();
       }
     });
 
     progressBar.style.width = "0%";
     year.textContent = new Date().getFullYear();
+    topbar.classList.add("nav-ready");
   </script>
 </body>
 </html>
