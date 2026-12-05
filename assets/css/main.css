@@ -307,6 +307,52 @@ h2 {
   padding-inline-start: 1.5em;
 }
 
+.directory-header {
+  margin-block: clamp(36px, 7vw, 80px) 32px;
+}
+
+.directory-header h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+}
+
+.directory-link {
+  display: inline-flex;
+  gap: 0.65em;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 20px;
+  text-underline-offset: 4px;
+}
+
+.article-filters:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.article-filters button {
+  padding: 6px 14px;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
+  color: var(--black);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.article-filters button[aria-pressed="true"] {
+  background: var(--black);
+  color: var(--white);
+}
+
+#article-status,
+.article-preview .article-topics {
+  color: var(--grey-2);
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+
 .contact-link {
   display: inline-block;
   color: var(--black);

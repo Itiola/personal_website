@@ -24,6 +24,19 @@ export const article = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'topics',
+      type: 'array',
+      of: [{type: 'string'}],
+      options: {layout: 'tags'},
+      validation: (rule) => rule.unique(),
+    }),
+    defineField({
+      name: 'featured',
+      title: 'Feature on homepage',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
       name: 'body',
       type: 'array',
       of: [{type: 'block'}],

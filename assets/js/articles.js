@@ -55,23 +55,78 @@ function renderBlock(block, container) {
 }
 
 const listing = document.getElementById('published-articles');
-if (listing) {
+const directory = document.getElementById('article-directory');
+const status = document.getElementById('article-status');
+
+function preview(item) {
+  const article = element('article');
+  article.className = 'article-preview';
+  const heading = element('h3');
+  const link = element('a', item.title);
+  link.href = 'article.html?slug=' + encodeURIComponent(item.slug);
+  heading.append(link);
+  const topics = item.topics || [];
+  if (topics.length) {
+    const label = element('p', topics.join(' / '));
+    label.className = 'article-topics';
+    article.append(label);
+  }
+  article.append(heading, element('p', item.summary));
+  return article;
+}
+
+function renderDirectory(items) {
+  const filters = document.getElementById('article-filters');
+  const topics = [...new Set(items.flatMap((item) => item.topics || []))].sort();
+  const selected = new Set();
+  const buttons = new Map();
+  const all = element('button', 'All articles');
+  all.type = 'button';
+  all.addEventListener('click', () => {
+    selected.clear();
+    update();
+  });
+  filters.append(all);
+  for (const topic of topics) {
+    const button = element('button', topic);
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      if (selected.has(topic)) selected.delete(topic);
+      else selected.add(topic);
+      update();
+    });
+    buttons.set(topic, button);
+    filters.append(button);
+  }
+  filters.hidden = !topics.length;
+
+  function update() {
+    const matching = items.filter((item) =>
+      [...selected].every((topic) => (item.topics || []).includes(topic))
+    );
+    all.setAttribute('aria-pressed', String(!selected.size));
+    for (const [topic, button] of buttons) {
+      button.setAttribute('aria-pressed', String(selected.has(topic)));
+    }
+    status.textContent = matching.length
+      ? `Showing ${matching.length} article${matching.length === 1 ? '' : 's'}`
+      : (items.length ? 'No articles match these topics.' : 'No articles have been published yet.');
+    directory.replaceChildren(...matching.map(preview));
+  }
+
+  update();
+}
+
+if (listing || directory) {
   try {
-    const items = await query(articles + '|order(_createdAt desc){title, summary, "slug":slug.current}');
-    if (items.length) {
-      listing.replaceChildren(...items.map((item) => {
-        const article = element('article');
-        article.className = 'article-preview';
-        const heading = element('h3');
-        const link = element('a', item.title);
-        link.href = 'article.html?slug=' + encodeURIComponent(item.slug);
-        heading.append(link);
-        article.append(heading, element('p', item.summary));
-        return article;
-      }));
+    const items = await query(articles + '|order(_createdAt desc){title, summary, topics, featured, "slug":slug.current}');
+    if (directory) renderDirectory(items);
+    if (listing && items.length) {
+      const featured = items.filter((item) => item.featured);
+      listing.replaceChildren(...(featured.length ? featured : items).slice(0, 3).map(preview));
     }
   } catch {
-    // Keep the existing previews available when Sanity is unreachable.
+    if (status) status.textContent = 'Articles could not load. Please try again.';
   }
 }
 
