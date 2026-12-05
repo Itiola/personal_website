@@ -23,7 +23,7 @@
   <link rel="icon" type="image/png" href="assets/images/logo-small.png">
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
-<body id="top">
+<body id="top" class="home">
   <a class="skip-link" href="#content">Skip to content</a>
 
   <header class="site-topbar">
@@ -174,51 +174,46 @@
       }
     });
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) {
-            return;
-          }
+    topbar.addEventListener("focusout", (event) => {
+      if (!topbar.contains(event.relatedTarget)) closeMenu();
+    });
 
-          links.forEach((link) => {
-            const isMatch = link.getAttribute("href") === `#${entry.target.id}`;
-            link.classList.toggle("is-current", isMatch);
-            if (isMatch) {
-              link.setAttribute("aria-current", "true");
-            } else {
-              link.removeAttribute("aria-current");
-            }
-          });
-        });
-      },
-      {
-        rootMargin: "-35% 0px -55% 0px",
-        threshold: 0
+    let frame = 0;
+    function updateScroll() {
+      frame = 0;
+      const position = Math.max(0, window.scrollY);
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      const boundary = topbar.offsetHeight + 96;
+      let current = "";
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= boundary) current = section.id;
       }
-    );
+      if (range > 0 && position >= range - 2) current = sections[sections.length - 1].id;
+      for (const link of links) {
+        const active = link.hash === "#" + current;
+        link.classList.toggle("is-current", active);
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      topbar.classList.toggle("is-scrolled", position > 12);
+      progressBar.style.transform = `scaleX(${range > 0 ? Math.min(position / range, 1) : 0})`;
+    }
 
-    sections.forEach((section) => observer.observe(section));
+    function scheduleScrollUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateScroll);
+    }
 
-    window.addEventListener(
-      "scroll",
-      () => {
-        topbar.classList.toggle("is-scrolled", window.scrollY > 12);
-
-        const scrollableHeight =
-          document.documentElement.scrollHeight - window.innerHeight;
-        const progress =
-          scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0;
-
-        progressBar.style.width = `${Math.min(progress, 100)}%`;
-      },
-      { passive: true }
-    );
+    window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
+    window.addEventListener("pageshow", scheduleScrollUpdate);
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(scheduleScrollUpdate).observe(document.querySelector("main"));
+    }
 
     window.addEventListener("resize", () => {
       if (window.innerWidth > 820) {
         closeMenu();
       }
+      scheduleScrollUpdate();
     });
 
     document.addEventListener("keydown", (event) => {
@@ -228,9 +223,9 @@
       }
     });
 
-    progressBar.style.width = "0%";
     year.textContent = new Date().getFullYear();
     topbar.classList.add("nav-ready");
+    updateScroll();
   </script>
 </body>
 </html>

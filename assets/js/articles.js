@@ -8,7 +8,7 @@ async function query(groq, parameters = {}) {
   for (const [key, value] of Object.entries(parameters)) {
     url.searchParams.set('$' + key, JSON.stringify(value));
   }
-  const response = await fetch(url);
+  const response = await fetch(url, {signal: AbortSignal.timeout(12000)});
   if (!response.ok) throw new Error('Article request failed');
   return (await response.json()).result;
 }
@@ -81,6 +81,16 @@ function renderDirectory(items) {
   document.getElementById('article-search-control').hidden = !items.length;
   const topics = [...new Set(items.flatMap((item) => item.topics || []))].sort();
   const selected = new Set();
+  const stateKey = 'fortune-article-directory';
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(stateKey));
+    search.value = typeof saved?.search === 'string' ? saved.search : '';
+    for (const topic of topics) {
+      if (Array.isArray(saved?.topics) && saved.topics.includes(topic)) selected.add(topic);
+    }
+  } catch {
+    // Search and filters still work when browser storage is unavailable.
+  }
   const buttons = new Map();
   const all = element('button', 'All articles');
   all.type = 'button';
@@ -105,6 +115,11 @@ function renderDirectory(items) {
   search.addEventListener('input', update);
 
   function update() {
+    try {
+      sessionStorage.setItem(stateKey, JSON.stringify({search: search.value, topics: [...selected]}));
+    } catch {
+      // Browser storage is optional.
+    }
     const term = search.value.trim().toLowerCase();
     const matching = items.filter((item) =>
       [...selected].every((topic) => (item.topics || []).includes(topic)) &&
@@ -137,6 +152,26 @@ if (listing || directory) {
 }
 
 const reader = document.getElementById('article-reader');
+
+function enableArticleActions() {
+  document.getElementById('article-actions').hidden = false;
+  if (!navigator.clipboard?.writeText) return;
+  const button = document.getElementById('article-copy-link');
+  const feedback = document.getElementById('article-copy-status');
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    feedback.textContent = '';
+    try {
+      const url = new URL(location.href);
+      url.hash = '';
+      await navigator.clipboard.writeText(url.href);
+      feedback.textContent = 'Article link copied.';
+    } catch {
+      feedback.textContent = 'Could not copy the link. You can copy it from the address bar.';
+    }
+  });
+}
+
 if (reader) {
   try {
     const slug = new URLSearchParams(location.search).get('slug');
@@ -149,6 +184,7 @@ if (reader) {
         if (block._type === 'block') renderBlock(block, body);
       }
       reader.replaceChildren(element('h1', item.title), element('p', item.summary), body);
+      enableArticleActions();
     } else {
       reader.replaceChildren(element('p', 'Article not found.'));
     }

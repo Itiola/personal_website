@@ -9,10 +9,14 @@
   <link rel="stylesheet" href="assets/css/main.css">
   <script type="module" src="assets/js/articles.js"></script>
 </head>
-<body>
+<body class="editorial-page">
+  <header class="site-topbar">
+    <div class="topbar-inner">
+      <a class="brand editorial-brand" href="index.html#thought-leadership"><img src="assets/images/logo-small.png" width="36" height="36" alt="">Fortune Itiola</a>
+    </div>
+  </header>
   <main class="page">
     <section class="section" aria-labelledby="directory-title">
-      <a class="contact-link" href="index.html#thought-leadership">Fortune Itiola</a>
       <div class="directory-header">
         <h1 id="directory-title">Thought Leadership</h1>
       </div>
@@ -22,6 +26,15 @@
       </label>
       <div id="article-filters" class="article-filters" role="group" aria-label="Filter by topic" hidden></div>
       <p id="article-status" role="status">Loading articles...</p>
+      <script>
+        if (location.protocol === 'file:') {
+          const status = document.getElementById('article-status');
+          const preview = document.createElement('a');
+          preview.href = 'http://localhost:4173/thought-leadership.html';
+          preview.textContent = 'Open the local website preview';
+          status.replaceChildren(preview, ' to load the articles.');
+        }
+      </script>
       <div class="section-body article-list" id="article-directory"></div>
       <noscript>Enable JavaScript to browse published articles.</noscript>
     </section>

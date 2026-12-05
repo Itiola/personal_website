@@ -4,16 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thought Leadership | Fortune Itiola</title>
+  <link rel="icon" href="assets/images/logo-small.png">
   <link rel="stylesheet" href="assets/css/main.css">
   <script type="module" src="assets/js/articles.js"></script>
 </head>
-<body>
+<body class="editorial-page">
+  <header class="site-topbar">
+    <div class="topbar-inner">
+      <a class="brand editorial-brand" href="thought-leadership.html"><img src="assets/images/logo-small.png" width="36" height="36" alt="">Back to Thought Leadership</a>
+    </div>
+  </header>
   <main class="page">
     <section class="section">
-      <a class="contact-link" href="thought-leadership.html">Back to Thought Leadership</a>
       <article class="section-body" id="article-reader" aria-busy="true">
         <p role="status">Loading article...</p>
       </article>
+      <nav class="article-actions" id="article-actions" aria-label="Article actions" hidden>
+        <button type="button" class="article-copy-link" id="article-copy-link" hidden>Copy article link</button>
+        <a class="contact-link" href="thought-leadership.html">Back to Thought Leadership</a>
+        <span id="article-copy-status" role="status"></span>
+      </nav>
       <noscript>Enable JavaScript to read this article.</noscript>
     </section>
   </main>
